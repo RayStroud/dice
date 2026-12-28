@@ -28,9 +28,10 @@
 			</div>
 			<div class="action-bar">
 				<button class="btn btn--primary" v-on:click="roller.newDie();">Add Die</button>
-				<button class="btn" v-on:click="roller.addD2();">Add D2</button>
-				<button class="btn" v-on:click="roller.addD6();">Add D6</button>
-				<button class="btn" v-on:click="roller.addD20();">Add D20</button>
+				<action-menu label="Add Preset Die">
+					<button class="action-menu__item" v-for="preset in presetNames"
+						v-on:click="roller.addPreset(preset)">{{preset}}</button>
+				</action-menu>
 			</div>
 			<div class="dice-grid" v-if="viewMode=='box'">
 				<die-box v-for="die in roller.dice"

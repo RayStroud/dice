@@ -8,6 +8,9 @@ var app = new Vue({
 		palette: ['#e8725c', '#4da3d4', '#5fbe85', '#e8b451', '#a67fd4', '#e07ca6']
 	},
 	computed: {
+		presetNames: function() {
+			return Object.keys(PRESET_DICE);
+		},
 		keptCount: function() {
 			return this.roller.dice.filter(function(die) { return die.kept; }).length;
 		},

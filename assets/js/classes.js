@@ -73,6 +73,34 @@ class Die {
 		this.history = [];
 	}
 }
+function numericSides(count) {
+	let sides = [];
+	for (let i = 1; i <= count; i++) {
+		sides.push(new Side(i, 1));
+	}
+	return sides;
+}
+function cardSides() {
+	let ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+	let suits = ['\u2660\uFE0F', '\u2665\uFE0F', '\u2666\uFE0F', '\u2663\uFE0F'];
+	let sides = [];
+	suits.forEach(function(suit) {
+		ranks.forEach(function(rank) {
+			sides.push(new Side(rank + suit, 1));
+		});
+	});
+	return sides;
+}
+const PRESET_DICE = {
+	'D2': function() { return [new Side(0, 1), new Side(1, 1)]; },
+	'D4': function() { return numericSides(4); },
+	'D6': function() { return numericSides(6); },
+	'D10': function() { return numericSides(10); },
+	'D12': function() { return numericSides(12); },
+	'D16': function() { return numericSides(16); },
+	'D20': function() { return numericSides(20); },
+	'Deck of Cards': cardSides
+};
 class Roller {
 	constructor() {
 		this.dice = [];
@@ -80,46 +108,21 @@ class Roller {
 		this.history = [];
 		this.addD6();
 	}
-	addD6() {
-		let d6 = new Die('d6');
-		d6.addSide(new Side(1,1));
-		d6.addSide(new Side(2,1));
-		d6.addSide(new Side(3,1));
-		d6.addSide(new Side(4,1));
-		d6.addSide(new Side(5,1));
-		d6.addSide(new Side(6,1));
-		this.dice.push(d6);
+	addPreset(name) {
+		let factory = PRESET_DICE[name];
+		if (!factory) { return; }
+		let die = new Die(name);
+		factory().forEach(function(side) { die.addSide(side); });
+		this.dice.push(die);
+		return die;
 	}
-	addD20() {
-		let d20 = new Die('d20');
-		d20.addSide(new Side(1,1));
-		d20.addSide(new Side(2,1));
-		d20.addSide(new Side(3,1));
-		d20.addSide(new Side(4,1));
-		d20.addSide(new Side(5,1));
-		d20.addSide(new Side(6,1));
-		d20.addSide(new Side(7,1));
-		d20.addSide(new Side(8,1));
-		d20.addSide(new Side(9,1));
-		d20.addSide(new Side(10,1));
-		d20.addSide(new Side(11,1));
-		d20.addSide(new Side(12,1));
-		d20.addSide(new Side(13,1));
-		d20.addSide(new Side(14,1));
-		d20.addSide(new Side(15,1));
-		d20.addSide(new Side(16,1));
-		d20.addSide(new Side(17,1));
-		d20.addSide(new Side(18,1));
-		d20.addSide(new Side(19,1));
-		d20.addSide(new Side(20,1));
-		this.dice.push(d20);
-	}
-	addD2() {
-		let d2 = new Die('d2');
-		d2.addSide(new Side(0,1));
-		d2.addSide(new Side(1,1));
-		this.dice.push(d2);
-	}
+	addD2() { return this.addPreset('D2'); }
+	addD4() { return this.addPreset('D4'); }
+	addD6() { return this.addPreset('D6'); }
+	addD10() { return this.addPreset('D10'); }
+	addD12() { return this.addPreset('D12'); }
+	addD16() { return this.addPreset('D16'); }
+	addD20() { return this.addPreset('D20'); }
 	newDie() {
 		this.dice.push(new Die());
 	}

@@ -73,6 +73,9 @@ Vue.component('die-table', {
 })
 
 Vue.component('action-menu', {
+	props: {
+		label: { type: String, default: '' }
+	},
 	data: function() {
 		return { open: false };
 	},
@@ -92,13 +95,27 @@ Vue.component('action-menu', {
 	},
 	template: `
 		<div class="action-menu" v-bind:class="{'is-open': open}">
-			<button class="action-menu__trigger" v-on:click.stop="open = !open"
-				aria-label="Options" v-bind:aria-expanded="open ? 'true' : 'false'">&#9776;</button>
+			<button class="action-menu__trigger" v-bind:class="{'action-menu__trigger--labeled': label}"
+				v-on:click.stop="open = !open"
+				v-bind:aria-label="label || 'Options'" v-bind:aria-expanded="open ? 'true' : 'false'">
+				<template v-if="label">{{label}} <span class="action-menu__caret">&#9662;</span></template>
+				<template v-else>&#9776;</template>
+			</button>
 			<div class="action-menu__panel" v-if="open" v-on:click="open = false">
 				<slot></slot>
 			</div>
 		</div>`
 })
+
+var DIE_FONT_EM = {large: 2.3, simple: 1.45, small: 0.95, tiny: 0.72};
+var DIE_MAX_RATIO = 2.5;
+var measureCanvas = null;
+function measureTextWidth(text, fontPx, fontFamily) {
+	if (!measureCanvas) { measureCanvas = document.createElement('canvas'); }
+	var ctx = measureCanvas.getContext('2d');
+	ctx.font = '800 ' + fontPx + 'px ' + fontFamily;
+	return ctx.measureText(text).width;
+}
 
 Vue.component('die-face', {
 	props: {
@@ -112,7 +129,8 @@ Vue.component('die-face', {
 	data: function() {
 		return {
 			tumbleValue: '?',
-			tumbleTimer: null
+			tumbleTimer: null,
+			fit: null
 		};
 	},
 	computed: {
@@ -124,14 +142,15 @@ Vue.component('die-face', {
 			return this.isEmpty ? '?' : this.value;
 		},
 		valueStyle: function() {
-			var bases = {large: 2.3, simple: 1.45, small: 0.95, tiny: 0.72};
-			var base = bases[this.size] || bases.large;
-			var len = String(this.shown).length;
-			var factor = len <= 2 ? 1 : Math.max(0.3, 3.4 / len);
-			return { fontSize: (base * factor) + 'em' };
+			return this.fit ? { fontSize: this.fit.fontSize } : {};
 		},
 		faceStyle: function() {
-			return this.color ? { '--die-accent': this.color } : {};
+			var style = this.color ? { '--die-accent': this.color } : {};
+			if (this.fit) { style.width = this.fit.width; }
+			return style;
+		},
+		valueTitle: function() {
+			return this.fit && this.fit.truncated ? String(this.shown) : null;
 		}
 	},
 	watch: {
@@ -141,15 +160,94 @@ Vue.component('die-face', {
 			} else {
 				this.stopTumble();
 			}
+		},
+		value: function() {
+			this.$nextTick(this.fitToFace);
+		},
+		size: function() {
+			this.$nextTick(this.fitToFace);
 		}
 	},
 	mounted: function() {
+		this.fitToFace();
+		this.onResize = this.fitToFace.bind(this);
+		window.addEventListener('resize', this.onResize);
+		if (document.fonts && document.fonts.ready) {
+			var self = this;
+			document.fonts.ready.then(function() {
+				if (!self._isDestroyed) { self.fitToFace(); }
+			});
+		}
 		if (this.rolling) { this.startTumble(); }
 	},
 	beforeDestroy: function() {
 		this.stopTumble();
+		window.removeEventListener('resize', this.onResize);
 	},
 	methods: {
+		fitToFace: function() {
+			var el = this.$el;
+			if (!el) { return; }
+			var style = getComputedStyle(el);
+			var height = parseFloat(style.height);
+			if (!height) { return; }
+			var horizontal = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0)
+				+ (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0);
+			var vertical = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0)
+				+ (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
+			var innerSquare = Math.max(1, height - horizontal);
+			var innerHeight = Math.max(1, height - vertical);
+			var maxInner = Math.max(innerSquare, height * DIE_MAX_RATIO - horizontal);
+			var emPx = parseFloat(style.fontSize) || 16;
+			var baseFont = Math.min((DIE_FONT_EM[this.size] || DIE_FONT_EM.large) * emPx, innerHeight);
+			var text = this.isEmpty ? '?' : String(this.value);
+			var textWidth = measureTextWidth(text, baseFont, style.fontFamily || 'sans-serif') * 0.99 + 2;
+			var innerWidth = Math.min(maxInner, Math.max(innerSquare, textWidth));
+			var fontPx = baseFont;
+			if (textWidth > maxInner) {
+				fontPx = Math.max(baseFont * 0.3, baseFont * (maxInner / textWidth));
+			}
+			this.fit = {
+				width: Math.ceil(innerWidth + horizontal) + 'px',
+				fontSize: (fontPx / emPx) + 'em',
+				truncated: false
+			};
+			this.refineFit(0);
+		},
+		refineFit: function(attempt) {
+			var self = this;
+			this.$nextTick(function() {
+				if (self._isDestroyed || !self.fit) { return; }
+				var valueEl = self.$refs.value;
+				if (!valueEl) { return; }
+				var deficit = valueEl.scrollWidth - valueEl.clientWidth;
+				if (deficit <= 1) {
+					if (self.fit.truncated) {
+						self.fit = Object.assign({}, self.fit, {truncated: false});
+					}
+					return;
+				}
+				var height = parseFloat(getComputedStyle(self.$el).height);
+				var maxWidth = Math.ceil(height * DIE_MAX_RATIO);
+				var currentWidth = parseFloat(self.fit.width);
+				if (currentWidth + deficit + 2 <= maxWidth) {
+					self.fit = Object.assign({}, self.fit, {width: (currentWidth + deficit + 2) + 'px'});
+				} else {
+					var minFont = 0.3 * (DIE_FONT_EM[self.size] || DIE_FONT_EM.large);
+					var nextFont = Math.max(minFont, parseFloat(self.fit.fontSize) * (valueEl.clientWidth / valueEl.scrollWidth) * 0.96);
+					self.fit = Object.assign({}, self.fit, {
+						width: maxWidth + 'px',
+						fontSize: nextFont + 'em',
+						truncated: true
+					});
+				}
+				if (attempt < 2) {
+					self.refineFit(attempt + 1);
+				} else {
+					self.fit = Object.assign({}, self.fit, {truncated: true});
+				}
+			});
+		},
 		startTumble: function() {
 			var self = this;
 			this.stopTumble();
@@ -173,7 +271,7 @@ Vue.component('die-face', {
 	},
 	template: `
 		<div class="die-face" v-bind:class="['die-face--' + size, {'is-rolling': rolling, 'is-empty': isEmpty && !rolling, 'is-kept': kept}]" v-bind:style="faceStyle">
-			<span class="die-face__value" v-bind:style="valueStyle">{{ shown }}</span>
+			<span class="die-face__value" ref="value" v-bind:style="valueStyle" v-bind:title="valueTitle">{{ shown }}</span>
 			<span class="die-face__keep" v-if="kept" title="Kept">&#9733;</span>
 		</div>`
 })
