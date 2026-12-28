@@ -3,6 +3,7 @@ var app = new Vue({
 	data: {
 		mode: 'setup',
 		viewMode: 'box',
+		simple: true,
 		roller: new Roller(),
 		palette: ['#e8725c', '#4da3d4', '#5fbe85', '#e8b451', '#a67fd4', '#e07ca6']
 	},
@@ -18,7 +19,7 @@ var app = new Vue({
 			return this.roller.count > 0 ? 'Reroll All Dice' : 'Roll All Dice';
 		},
 		keepAllLabel: function() {
-			return this.allKept ? 'Unkeep All' : 'Keep All';
+			return this.keptCount > 0 ? 'Unkeep All' : 'Keep All';
 		}
 	},
 	methods: {
@@ -29,7 +30,7 @@ var app = new Vue({
 			return this.palette[index % this.palette.length];
 		},
 		toggleKeepAll: function() {
-			var keep = !this.allKept;
+			var keep = this.keptCount === 0;
 			this.roller.dice.forEach(function(die) {
 				if (die.roll !== null && die.roll !== undefined && die.roll !== '') {
 					die.kept = keep;

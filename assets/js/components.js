@@ -72,6 +72,34 @@ Vue.component('die-table', {
 		</table>`
 })
 
+Vue.component('action-menu', {
+	data: function() {
+		return { open: false };
+	},
+	mounted: function() {
+		this.closeOnOutsideClick = function(event) {
+			if (!this.$el.contains(event.target)) { this.open = false; }
+		}.bind(this);
+		this.closeOnEscape = function(event) {
+			if (event.key === 'Escape') { this.open = false; }
+		}.bind(this);
+		document.addEventListener('click', this.closeOnOutsideClick);
+		document.addEventListener('keydown', this.closeOnEscape);
+	},
+	beforeDestroy: function() {
+		document.removeEventListener('click', this.closeOnOutsideClick);
+		document.removeEventListener('keydown', this.closeOnEscape);
+	},
+	template: `
+		<div class="action-menu" v-bind:class="{'is-open': open}">
+			<button class="action-menu__trigger" v-on:click.stop="open = !open"
+				aria-label="Options" v-bind:aria-expanded="open ? 'true' : 'false'">&#9776;</button>
+			<div class="action-menu__panel" v-if="open" v-on:click="open = false">
+				<slot></slot>
+			</div>
+		</div>`
+})
+
 Vue.component('die-face', {
 	props: {
 		value: { default: '?' },
@@ -96,7 +124,8 @@ Vue.component('die-face', {
 			return this.isEmpty ? '?' : this.value;
 		},
 		valueStyle: function() {
-			var base = this.size === 'small' ? 0.95 : 2.3;
+			var bases = {large: 2.3, simple: 1.45, small: 0.95, tiny: 0.72};
+			var base = bases[this.size] || bases.large;
 			var len = String(this.shown).length;
 			var factor = len <= 2 ? 1 : Math.max(0.3, 3.4 / len);
 			return { fontSize: (base * factor) + 'em' };
@@ -150,7 +179,11 @@ Vue.component('die-face', {
 })
 
 Vue.component('die-roll', {
-	props: ['die', 'color'],
+	props: {
+		die: { required: true },
+		color: { type: String, default: '' },
+		simple: { type: Boolean, default: false }
+	},
 	data: function() {
 		return {
 			rolling: false,
@@ -179,16 +212,21 @@ Vue.component('die-roll', {
 			this.startRolling();
 			this.die.rollDie();
 			setTimeout(function() { self.stopRolling(); }, 700);
+		},
+		toggleKeep: function() {
+			if (this.canKeep) { this.die.kept = !this.die.kept; }
 		}
 	},
 	template: `
-		<div class="rollBox" v-bind:class="{'just-rolled': justRolled, 'is-kept': die.kept}">
-			<div class="rollBox__top">
+		<div class="rollBox" v-bind:class="{'just-rolled': justRolled, 'is-kept': die.kept, 'can-keep': canKeep}"
+			v-on:click="simple && toggleKeep()">
+			<div class="rollBox__top" v-if="!simple">
 				<div class="name">{{die.name}}</div>
 				<button class="btn btn--small" v-on:click="roll()" v-bind:disabled="die.kept">{{die.roll ? 'Reroll' : 'Roll'}}</button>
 			</div>
 			<div class="rollBox__face">
 				<die-face
+					v-bind:size="simple ? 'simple' : 'large'"
 					v-bind:value="die.roll"
 					v-bind:sides="die.sides"
 					v-bind:rolling="rolling"
@@ -199,16 +237,21 @@ Vue.component('die-roll', {
 			<div class="rollBox__keep">
 				<button class="keep-toggle" v-bind:class="{'is-kept': die.kept}"
 					v-bind:disabled="!canKeep"
-					v-on:click="die.kept = !die.kept">
+					v-bind:title="die.kept ? 'Kept (click to release)' : 'Keep this die'"
+					v-on:click.stop="toggleKeep()">
 					<span class="keep-toggle__icon">{{die.kept ? '\u2605' : '\u2606'}}</span>
-					{{die.kept ? 'Kept' : 'Keep'}}
+					<span class="keep-toggle__label">{{die.kept ? 'Kept' : 'Keep'}}</span>
 				</button>
 			</div>
-			<div class="rollBox__history-label">History</div>
-			<div class="history history--die">
+			<div class="rollBox__history-label" v-if="!simple">History</div>
+			<div class="history history--die" v-if="!simple">
 				<div class="history-item" v-for="record in die.history.slice().reverse()">
 					<span class="count">{{record.count}}</span>
-					<die-face size="small" v-bind:value="record.roll" v-bind:color="color"></die-face>
+					<die-face
+						v-bind:size="simple ? 'tiny' : 'small'"
+						v-bind:value="record.roll"
+						v-bind:color="color">
+					</die-face>
 				</div>
 			</div>
 		</div>`

@@ -54,20 +54,26 @@
 			<div class="action-bar">
 				<button class="btn btn--primary" v-on:click="rollAll()" v-bind:disabled="allKept">{{rollButtonLabel}}</button>
 				<button class="btn" v-on:click="toggleKeepAll()">{{keepAllLabel}}</button>
-				<button class="btn" v-on:click="roller.clearHistory()">Clear History</button>
+				<action-menu class="action-bar__menu">
+					<button class="action-menu__item" v-on:click="simple = !simple">{{simple ? 'Advanced View' : 'Simple View'}}</button>
+				</action-menu>
 			</div>
-			<div class="rollContainer">
+			<div class="rollContainer" v-bind:class="{'is-simple': simple}">
 				<die-roll
 					v-for="die in roller.dice"
 					ref="rollBoxes"
 					v-bind:die="die"
-					v-bind:color="dieColor(roller.dice.indexOf(die))">
+					v-bind:color="dieColor(roller.dice.indexOf(die))"
+					v-bind:simple="simple">
 				</die-roll>
 			</div>
-			<div class="history-panel">
+			<div class="history-panel" v-bind:class="{'is-simple': simple}">
 				<h2 class="section-title">
 					Roll History
 					<span class="badge" v-if="roller.count">{{roller.count}}</span>
+					<action-menu class="history-panel__menu">
+						<button class="action-menu__item" v-on:click="roller.clearHistory()" v-bind:disabled="!roller.history.length">Clear History</button>
+					</action-menu>
 				</h2>
 				<div class="history">
 					<div class="history-row" v-for="record in roller.history.slice().reverse()">
@@ -75,7 +81,7 @@
 						<div class="history-dice">
 							<die-face
 								v-for="(roll, i) in record.rolls"
-								size="small"
+								v-bind:size="simple ? 'tiny' : 'small'"
 								v-bind:value="roll"
 								v-bind:color="dieColor(i)"
 								v-bind:kept="record.kept && record.kept[i]">
