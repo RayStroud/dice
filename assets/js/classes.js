@@ -101,6 +101,31 @@ const PRESET_DICE = {
 	'D20': function() { return numericSides(20); },
 	'Deck of Cards': cardSides
 };
+function repeat(array, count) {
+	let result = [];
+	for (let i = 0; i < count; i++) {
+		result = result.concat(array);
+	}
+	return result;
+}
+const SAVED_SETUPS = {
+	'Yahtzee': {
+		description: 'Five six-sided dice for the classic roll-and-keep game.',
+		dice: repeat(['D6'], 5)
+	},
+	'Poker': {
+		description: 'Five decks of cards — roll five cards and keep the best hand.',
+		dice: repeat(['Deck of Cards'], 5)
+	},
+	'Farkle': {
+		description: 'Six six-sided dice for chasing scoring combinations.',
+		dice: repeat(['D6'], 6)
+	},
+	'Polyhedral Set': {
+		description: 'One each of D4, D6, D10, D12, D16, and D20.',
+		dice: ['D4', 'D6', 'D10', 'D12', 'D16', 'D20']
+	}
+};
 class Roller {
 	constructor() {
 		this.dice = [];
@@ -115,6 +140,16 @@ class Roller {
 		factory().forEach(function(side) { die.addSide(side); });
 		this.dice.push(die);
 		return die;
+	}
+	loadSetup(name) {
+		let setup = SAVED_SETUPS[name];
+		if (!setup) { return false; }
+		this.dice = [];
+		this.count = 0;
+		this.history = [];
+		let self = this;
+		setup.dice.forEach(function(preset) { self.addPreset(preset); });
+		return true;
 	}
 	addD2() { return this.addPreset('D2'); }
 	addD4() { return this.addPreset('D4'); }

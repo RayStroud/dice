@@ -11,6 +11,15 @@ var app = new Vue({
 		presetNames: function() {
 			return Object.keys(PRESET_DICE);
 		},
+		savedSetups: function() {
+			return Object.keys(SAVED_SETUPS).map(function(name) {
+				return {
+					name: name,
+					description: SAVED_SETUPS[name].description,
+					diceCount: SAVED_SETUPS[name].dice.length
+				};
+			});
+		},
 		keptCount: function() {
 			return this.roller.dice.filter(function(die) { return die.kept; }).length;
 		},
@@ -26,6 +35,11 @@ var app = new Vue({
 		}
 	},
 	methods: {
+		loadSavedSetup: function(name) {
+			if (this.roller.loadSetup(name)) {
+				this.mode = 'roll';
+			}
+		},
 		adjustInputSize: function(input) {
 			input.size = Math.max(input.value.length + 2, 3);
 		},

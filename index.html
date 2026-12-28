@@ -24,14 +24,25 @@
 				<div class="nav nav--sub">
 					<button v-on:click="viewMode='box'" v-bind:class="{'active': viewMode=='box'}">Box Mode</button>
 					<button v-on:click="viewMode='table'" v-bind:class="{'active': viewMode=='table'}">Table Mode</button>
+					<button v-on:click="viewMode='saved'" v-bind:class="{'active': viewMode=='saved'}">Saved Mode</button>
 				</div>
 			</div>
-			<div class="action-bar">
+			<div class="action-bar" v-if="viewMode!='saved'">
 				<button class="btn btn--primary" v-on:click="roller.newDie();">Add Die</button>
 				<action-menu label="Add Preset Die">
 					<button class="action-menu__item" v-for="preset in presetNames"
 						v-on:click="roller.addPreset(preset)">{{preset}}</button>
 				</action-menu>
+			</div>
+			<div class="saved-setups" v-if="viewMode=='saved'">
+				<button class="saved-card" v-for="setup in savedSetups" v-on:click="loadSavedSetup(setup.name)">
+					<span class="saved-card__head">
+						<span class="saved-card__title">{{setup.name}}</span>
+						<span class="badge">{{setup.diceCount}} dice</span>
+					</span>
+					<span class="saved-card__description">{{setup.description}}</span>
+					<span class="saved-card__action">Use Setup &rarr;</span>
+				</button>
 			</div>
 			<div class="dice-grid" v-if="viewMode=='box'">
 				<die-box v-for="die in roller.dice"

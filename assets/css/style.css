@@ -235,6 +235,52 @@ input:focus {
 }
 
 /* Setup */
+.saved-setups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.saved-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.9rem;
+  background: linear-gradient(160deg, #273349, #1f293d 65%);
+  text-align: left;
+}
+.saved-card:hover {
+  border-color: #f0b654;
+  background: linear-gradient(160deg, #30405c, #1f293d 65%);
+}
+.saved-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+.saved-card__title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #f0b654;
+}
+.saved-card__description {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #9aa7bf;
+}
+.saved-card__action {
+  margin-top: auto;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f5f1e7;
+}
+
 .dice-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
