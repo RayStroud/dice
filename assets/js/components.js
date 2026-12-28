@@ -78,7 +78,8 @@ Vue.component('die-face', {
 		sides: { type: Array, default: function() { return []; } },
 		rolling: { type: Boolean, default: false },
 		size: { type: String, default: 'large' },
-		color: { type: String, default: '' }
+		color: { type: String, default: '' },
+		kept: { type: Boolean, default: false }
 	},
 	data: function() {
 		return {
@@ -142,8 +143,9 @@ Vue.component('die-face', {
 		}
 	},
 	template: `
-		<div class="die-face" v-bind:class="['die-face--' + size, {'is-rolling': rolling, 'is-empty': isEmpty && !rolling}]" v-bind:style="faceStyle">
+		<div class="die-face" v-bind:class="['die-face--' + size, {'is-rolling': rolling, 'is-empty': isEmpty && !rolling, 'is-kept': kept}]" v-bind:style="faceStyle">
 			<span class="die-face__value" v-bind:style="valueStyle">{{ shown }}</span>
+			<span class="die-face__keep" v-if="kept" title="Kept">&#9733;</span>
 		</div>`
 })
 
@@ -154,6 +156,11 @@ Vue.component('die-roll', {
 			rolling: false,
 			justRolled: false
 		};
+	},
+	computed: {
+		canKeep: function() {
+			return this.die.roll !== null && this.die.roll !== undefined && this.die.roll !== '';
+		}
 	},
 	methods: {
 		startRolling: function() {
@@ -168,25 +175,34 @@ Vue.component('die-roll', {
 		},
 		roll: function() {
 			var self = this;
-			if (this.rolling) { return; }
+			if (this.rolling || this.die.kept || !this.canKeep) { return; }
 			this.startRolling();
 			this.die.rollDie();
 			setTimeout(function() { self.stopRolling(); }, 700);
 		}
 	},
 	template: `
-		<div class="rollBox" v-bind:class="{'just-rolled': justRolled}">
+		<div class="rollBox" v-bind:class="{'just-rolled': justRolled, 'is-kept': die.kept}">
 			<div class="rollBox__top">
 				<div class="name">{{die.name}}</div>
-				<button class="btn btn--small" v-on:click="roll()">Roll</button>
+				<button class="btn btn--small" v-on:click="roll()" v-bind:disabled="die.kept">{{die.roll ? 'Reroll' : 'Roll'}}</button>
 			</div>
 			<div class="rollBox__face">
 				<die-face
 					v-bind:value="die.roll"
 					v-bind:sides="die.sides"
 					v-bind:rolling="rolling"
-					v-bind:color="color">
+					v-bind:color="color"
+					v-bind:kept="die.kept">
 				</die-face>
+			</div>
+			<div class="rollBox__keep">
+				<button class="keep-toggle" v-bind:class="{'is-kept': die.kept}"
+					v-bind:disabled="!canKeep"
+					v-on:click="die.kept = !die.kept">
+					<span class="keep-toggle__icon">{{die.kept ? '\u2605' : '\u2606'}}</span>
+					{{die.kept ? 'Kept' : 'Keep'}}
+				</button>
 			</div>
 			<div class="rollBox__history-label">History</div>
 			<div class="history history--die">

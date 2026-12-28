@@ -10,6 +10,7 @@ class Die {
 		this.sides = [];
 		this.roll = null;
 		this.count = 0;
+		this.kept = false;
 		this.history = [];
 	}
 	newSide() {
@@ -149,12 +150,14 @@ class Roller {
 		from = from < 0 ? 0 : (from > n) ? n : from;
 		this.dice.splice(to, 0, this.dice.splice(from, 1)[0]);
 	}
-	rollDice() {
+	rollDice(kept = []) {
 		let rolls = [];
 		let rollTotal = 0;
 		let allNumeric = true;
 		this.dice.forEach(function(die) {
-			die.rollDie();
+			if (kept.indexOf(die) === -1) {
+				die.rollDie();
+			}
 			rolls.push(die.roll);
 			let value = parseInt(die.roll, 10);
 			if (isNaN(value)) {
@@ -168,6 +171,7 @@ class Roller {
 			count: this.count,
 			roll: rolls.join(', '),
 			rolls: rolls,
+			kept: this.dice.map(function(die) { return kept.indexOf(die) !== -1; }),
 			total: allNumeric ? rollTotal : 0
 		});
 	}

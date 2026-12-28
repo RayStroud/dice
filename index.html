@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html manifest="/offline.manifest">
 <head>
+	<meta charset="utf-8">
 	<title>Dice Maker</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 	<link rel="stylesheet" type="text/css" href="assets/css/style.css">
@@ -51,7 +52,8 @@
 
 		<section id="roll" v-if="mode=='roll'">
 			<div class="action-bar">
-				<button class="btn btn--primary" v-on:click="rollAll()">Roll All Dice</button>
+				<button class="btn btn--primary" v-on:click="rollAll()" v-bind:disabled="allKept">{{rollButtonLabel}}</button>
+				<button class="btn" v-on:click="toggleKeepAll()">{{keepAllLabel}}</button>
 				<button class="btn" v-on:click="roller.clearHistory()">Clear History</button>
 			</div>
 			<div class="rollContainer">
@@ -75,7 +77,8 @@
 								v-for="(roll, i) in record.rolls"
 								size="small"
 								v-bind:value="roll"
-								v-bind:color="dieColor(i)">
+								v-bind:color="dieColor(i)"
+								v-bind:kept="record.kept && record.kept[i]">
 							</die-face>
 						</div>
 						<span class="total" v-if="record.total>0">= {{record.total}}</span>

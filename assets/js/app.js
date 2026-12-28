@@ -6,6 +6,21 @@ var app = new Vue({
 		roller: new Roller(),
 		palette: ['#e8725c', '#4da3d4', '#5fbe85', '#e8b451', '#a67fd4', '#e07ca6']
 	},
+	computed: {
+		keptCount: function() {
+			return this.roller.dice.filter(function(die) { return die.kept; }).length;
+		},
+		allKept: function() {
+			return this.roller.dice.length > 0 && this.keptCount === this.roller.dice.length;
+		},
+		rollButtonLabel: function() {
+			if (this.keptCount > 0) { return 'Reroll Unkept Dice'; }
+			return this.roller.count > 0 ? 'Reroll All Dice' : 'Roll All Dice';
+		},
+		keepAllLabel: function() {
+			return this.allKept ? 'Unkeep All' : 'Keep All';
+		}
+	},
 	methods: {
 		adjustInputSize: function(input) {
 			input.size = Math.max(input.value.length + 2, 3);
@@ -13,11 +28,29 @@ var app = new Vue({
 		dieColor: function(index) {
 			return this.palette[index % this.palette.length];
 		},
+		toggleKeepAll: function() {
+			var keep = !this.allKept;
+			this.roller.dice.forEach(function(die) {
+				if (die.roll !== null && die.roll !== undefined && die.roll !== '') {
+					die.kept = keep;
+				}
+			});
+		},
 		rollAll: function() {
 			var boxes = this.$refs.rollBoxes || [];
-			boxes.forEach(function(box) { box.startRolling(); });
-			this.roller.rollDice();
-			boxes.forEach(function(box, i) {
+			var kept = [];
+			var rollingBoxes = [];
+			boxes.forEach(function(box) {
+				if (box.die.kept) {
+					kept.push(box.die);
+				} else {
+					box.startRolling();
+					rollingBoxes.push(box);
+				}
+			});
+			if (!rollingBoxes.length) { return; }
+			this.roller.rollDice(kept);
+			rollingBoxes.forEach(function(box, i) {
 				setTimeout(function() { box.stopRolling(); }, 700 + i * 110);
 			});
 		}

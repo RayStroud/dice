@@ -35,6 +35,9 @@ button {
 	transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
 	&:hover {background-color: #324059;}
 	&:active {transform: translateY(1px);}
+	&:disabled {opacity: 0.45; cursor: not-allowed;}
+	&:disabled:hover {background-color: $surface-raised;}
+	&:disabled:active {transform: none;}
 	&.active {
 		background-color: $gold;
 		color: #222431;
@@ -55,6 +58,8 @@ input {
 	color: #242331;
 	box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
 	&:hover {background: linear-gradient(180deg, #f9d08b, $gold);}
+	&:disabled {background: $surface-raised; color: $text; box-shadow: none;}
+	&:disabled:hover {background: $surface-raised;}
 }
 .btn--small {padding: 0.35rem 0.9rem; font-size: 0.85rem;}
 .btn--icon {padding: 0.25rem 0.6rem; font-size: 0.85rem;}
@@ -221,6 +226,11 @@ input {
 		padding: 1.4rem 0 1.1rem;
 		perspective: 600px;
 	}
+	&__keep {
+		display: flex;
+		justify-content: center;
+		margin-bottom: 1rem;
+	}
 	&__history-label {
 		margin-bottom: 0.5rem;
 		font-size: 0.7rem;
@@ -241,6 +251,31 @@ input {
 				0 10px 18px rgba(0, 0, 0, 0.32);
 		}
 	}
+	&.is-kept {
+		border-color: var(--die-accent);
+		background: linear-gradient(180deg, rgba($gold, 0.09), $surface 55%);
+	}
+}
+
+.keep-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.35rem 1rem;
+	border: 1px solid $border;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.25);
+	color: $muted;
+	font-size: 0.85rem;
+	font-weight: 700;
+	&:hover:not(:disabled) {background-color: $surface-raised; color: $text;}
+	&.is-kept {
+		border-color: $gold;
+		background: rgba($gold, 0.18);
+		color: $gold;
+		&:hover:not(:disabled) {background: rgba($gold, 0.28); color: $gold;}
+	}
+	&__icon {font-size: 1rem; line-height: 1;}
 }
 
 /* Die face */
@@ -289,6 +324,28 @@ input {
 			inset 0 -1px 3px rgba(60, 45, 20, 0.12),
 			0 2px 0 rgba(0, 0, 0, 0.25),
 			0 3px 6px rgba(0, 0, 0, 0.2);
+	}
+	&__keep {
+		position: absolute;
+		top: -0.4rem;
+		right: -0.4rem;
+		width: 1.35rem;
+		height: 1.35rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		background: $gold;
+		color: #242331;
+		font-size: 0.8rem;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+	}
+	&--small .die-face__keep {
+		top: -0.3rem;
+		right: -0.3rem;
+		width: 0.85rem;
+		height: 0.85rem;
+		font-size: 0.55rem;
 	}
 	&.is-empty {opacity: 0.6;}
 	&.is-rolling {
