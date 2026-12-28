@@ -29,6 +29,13 @@ class Die {
 		from = from < 0 ? 0 : (from > n) ? n : from;
 		this.sides.splice(to, 0, this.sides.splice(from, 1)[0]);
 	}
+	clone() {
+		let copy = new Die(this.name);
+		this.sides.forEach(function(side) {
+			copy.addSide(new Side(side.value, side.weight));
+		});
+		return copy;
+	}
 	rollDie() {
 		// get sum of all weights
 		let sum = 0;
@@ -114,6 +121,22 @@ class Roller {
 	}
 	newDie() {
 		this.dice.push(new Die());
+	}
+	duplicateDie(die) {
+		const index = this.dice.indexOf(die);
+		if (index === -1) { return; }
+		let copy = die.clone();
+		copy.name = this.uniqueCopyName(die.name);
+		this.dice.splice(index + 1, 0, copy);
+	}
+	uniqueCopyName(name) {
+		let base = name.replace(/ copy( \d+)?$/, '');
+		let candidate = base + ' copy';
+		let n = 2;
+		while (this.dice.some(function(d) { return d.name === candidate; })) {
+			candidate = base + ' copy ' + n++;
+		}
+		return candidate;
 	}
 	removeDie(die) {
 		const index = this.dice.indexOf(die);

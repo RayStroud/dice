@@ -25,6 +25,7 @@ Vue.component('die-box', {
 					oninput="app.adjustInputSize(this)">
 			<div class="diceBox__actions">
 				<button class="btn btn--icon" v-on:click="roller.moveDieIndex(index,index-1);">&uarr;</button>
+				<button v-on:click="roller.duplicateDie(die);">Duplicate</button>
 				<button class="btn btn--danger" v-on:click="roller.removeDie(die);">Delete Dice</button>
 				<button class="btn btn--icon" v-on:click="roller.moveDieIndex(index,index+1);">&darr;</button>
 				<button v-on:click="die.newSide();">Add Side</button>
@@ -57,6 +58,7 @@ Vue.component('die-table', {
 				<td colspan="2"><input v-model="die.name" class="name" type="text"></td>
 				<td><button class="btn btn--icon" v-on:click="roller.moveDieIndex(index,index-1)">&uarr;</button></td>
 				<td><button class="btn btn--icon" v-on:click="roller.moveDieIndex(index,index+1)">&darr;</button></td>
+				<td><button class="btn btn--icon" title="Duplicate die" v-on:click="roller.duplicateDie(die);">&#10697;</button></td>
 				<td><button class="btn btn--icon btn--danger" v-on:click="roller.removeDie(die);">&times;</button></td>
 			</tr>
 			<tr><td colspan="5"><button v-on:click="die.newSide();">Add Side</button></td></tr>
