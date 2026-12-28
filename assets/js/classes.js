@@ -108,6 +108,14 @@ function repeat(array, count) {
 	}
 	return result;
 }
+const BOOTY_SYMBOLS = [
+	'\u274C',
+	'\u{1F6E1}\uFE0F',
+	'\u2620\uFE0F',
+	'\u{1FA99}',
+	'\u{1F30A}',
+	'\u{1F5E1}\uFE0F'
+];
 const SAVED_SETUPS = {
 	'Yahtzee': {
 		description: 'Five six-sided dice for the classic roll-and-keep game.',
@@ -124,6 +132,10 @@ const SAVED_SETUPS = {
 	'Polyhedral Set': {
 		description: 'One each of D4, D6, D10, D12, D16, and D20.',
 		dice: ['D4', 'D6', 'D10', 'D12', 'D16', 'D20']
+	},
+	'Booty Dice': {
+		description: 'Six six-sided pirate dice marked with cross, shield, skull, coin, wave, and sword.',
+		dice: repeat([{name: 'Booty', values: BOOTY_SYMBOLS}], 6)
 	}
 };
 class Roller {
@@ -148,7 +160,15 @@ class Roller {
 		this.count = 0;
 		this.history = [];
 		let self = this;
-		setup.dice.forEach(function(preset) { self.addPreset(preset); });
+		setup.dice.forEach(function(spec) {
+			if (typeof spec === 'string') {
+				self.addPreset(spec);
+			} else {
+				let die = new Die(spec.name);
+				spec.values.forEach(function(value) { die.addSide(new Side(value, 1)); });
+				self.dice.push(die);
+			}
+		});
 		return true;
 	}
 	addD2() { return this.addPreset('D2'); }
