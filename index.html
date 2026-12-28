@@ -8,57 +8,83 @@
 <body>
 
 <div id="app">
-	<div class="nav">
-		<button v-on:click="mode='setup'" v-bind:class="{'active': mode=='setup'}">Setup</button>
-		<button v-on:click="mode='roll'" v-bind:class="{'active': mode=='roll'}">Roll</button>
-	</div>
+	<header class="app-header">
+		<h1 class="app-title">Dice Maker</h1>
+		<nav class="nav nav--main">
+			<button v-on:click="mode='setup'" v-bind:class="{'active': mode=='setup'}">Setup</button>
+			<button v-on:click="mode='roll'" v-bind:class="{'active': mode=='roll'}">Roll</button>
+		</nav>
+	</header>
 
-	<div id="setup" v-if="mode=='setup'">
-		<div class="nav">
-			<button v-on:click="viewMode='box'" v-bind:class="{'active': viewMode=='box'}">Box Mode</button>
-			<button v-on:click="viewMode='table'" v-bind:class="{'active': viewMode=='table'}">Table Mode</button>
-		</div>
-		<div>
-			<button v-on:click="roller.newDie();">Add Die</button>
-			<button v-on:click="roller.addD2();">Add D2</button>
-			<button v-on:click="roller.addD6();">Add D6</button>
-			<button v-on:click="roller.addD20();">Add D20</button>
-		</div>
-		<div v-if="viewMode=='box'">
-			<die-box v-for="die in roller.dice"
-				v-bind:roller="roller"
-				v-bind:dice="roller.dice"
-				v-bind:die="die"
-				v-bind:index="roller.dice.indexOf(die)">
-			</die-box>
-		</div>
-		<div v-if="viewMode=='table'">
-			<die-table v-for="die in roller.dice"
-				v-bind:roller="roller"
-				v-bind:dice="roller.dice"
-				v-bind:die="die"
-				v-bind:index="roller.dice.indexOf(die)">
-			</die-table>
-		</div>
-	</div>
-
-	<div id="roll" v-if="mode=='roll'">
-		<div>
-			<button v-on:click="roller.rollDice()">Roll All Dice</button>
-			<button v-on:click="roller.clearHistory()">Clear History</button>
-		</div>
-		<div class="rollContainer">
-			<die-roll
-				v-for="die in roller.dice"
-				v-bind:die="die">
-			</die-roll>
-		</div>
-		<div class="history">
-			<div v-for="record in roller.history.slice().reverse()">
-				<span class="count">{{record.count}}:</span> {{record.roll}} <span v-if="roller.dice.length > 1 && record.total>0">({{record.total}})</span>
+	<main>
+		<section id="setup" v-if="mode=='setup'">
+			<div class="section-head">
+				<h2 class="section-title">Customize your dice</h2>
+				<div class="nav nav--sub">
+					<button v-on:click="viewMode='box'" v-bind:class="{'active': viewMode=='box'}">Box Mode</button>
+					<button v-on:click="viewMode='table'" v-bind:class="{'active': viewMode=='table'}">Table Mode</button>
+				</div>
 			</div>
-		</div>
-	</div>
+			<div class="action-bar">
+				<button class="btn btn--primary" v-on:click="roller.newDie();">Add Die</button>
+				<button class="btn" v-on:click="roller.addD2();">Add D2</button>
+				<button class="btn" v-on:click="roller.addD6();">Add D6</button>
+				<button class="btn" v-on:click="roller.addD20();">Add D20</button>
+			</div>
+			<div class="dice-grid" v-if="viewMode=='box'">
+				<die-box v-for="die in roller.dice"
+					v-bind:roller="roller"
+					v-bind:dice="roller.dice"
+					v-bind:die="die"
+					v-bind:index="roller.dice.indexOf(die)">
+				</die-box>
+			</div>
+			<div class="dice-list" v-if="viewMode=='table'">
+				<die-table v-for="die in roller.dice"
+					v-bind:roller="roller"
+					v-bind:dice="roller.dice"
+					v-bind:die="die"
+					v-bind:index="roller.dice.indexOf(die)">
+				</die-table>
+			</div>
+		</section>
+
+		<section id="roll" v-if="mode=='roll'">
+			<div class="action-bar">
+				<button class="btn btn--primary" v-on:click="rollAll()">Roll All Dice</button>
+				<button class="btn" v-on:click="roller.clearHistory()">Clear History</button>
+			</div>
+			<div class="rollContainer">
+				<die-roll
+					v-for="die in roller.dice"
+					ref="rollBoxes"
+					v-bind:die="die"
+					v-bind:color="dieColor(roller.dice.indexOf(die))">
+				</die-roll>
+			</div>
+			<div class="history-panel">
+				<h2 class="section-title">
+					Roll History
+					<span class="badge" v-if="roller.count">{{roller.count}}</span>
+				</h2>
+				<div class="history">
+					<div class="history-row" v-for="record in roller.history.slice().reverse()">
+						<span class="count">{{record.count}}</span>
+						<div class="history-dice">
+							<die-face
+								v-for="(roll, i) in record.rolls"
+								size="small"
+								v-bind:value="roll"
+								v-bind:color="dieColor(i)">
+							</die-face>
+						</div>
+						<span class="total" v-if="record.total>0">= {{record.total}}</span>
+					</div>
+					<p class="empty-note" v-if="!roller.history.length">Roll the dice to see your history here.</p>
+				</div>
+			</div>
+		</section>
+	</main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/vue@2.5.13/dist/vue.js"></script>

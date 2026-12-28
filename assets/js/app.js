@@ -4,26 +4,22 @@ var app = new Vue({
 		mode: 'setup',
 		viewMode: 'box',
 		roller: new Roller(),
+		palette: ['#e8725c', '#4da3d4', '#5fbe85', '#e8b451', '#a67fd4', '#e07ca6']
 	},
 	methods: {
 		adjustInputSize: function(input) {
 			input.size = Math.max(input.value.length + 2, 3);
+		},
+		dieColor: function(index) {
+			return this.palette[index % this.palette.length];
+		},
+		rollAll: function() {
+			var boxes = this.$refs.rollBoxes || [];
+			boxes.forEach(function(box) { box.startRolling(); });
+			this.roller.rollDice();
+			boxes.forEach(function(box, i) {
+				setTimeout(function() { box.stopRolling(); }, 700 + i * 110);
+			});
 		}
 	}
 });
-let testDice = [
-	{name:'d6', roll: '', history: [], sides: [
-		{value:1,weight:1,selected:false},
-		{value:2,weight:1,selected:false},
-		{value:3,weight:1,selected:false},
-		{value:4,weight:1,selected:false},
-		{value:5,weight:1,selected:false},
-		{value:6,weight:1,selected:false}
-	]},
-	{name:'fruit', roll: '', history: [], sides: [
-		{value:'apples',weight:10,selected:false},
-		{value:'bananas',weight:6,selected:false},
-		{value:'oranges',weight:4,selected:false},
-		{value:'kiwi',weight:1,selected:false}
-	]}
-];

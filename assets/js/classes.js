@@ -127,17 +127,26 @@ class Roller {
 		this.dice.splice(to, 0, this.dice.splice(from, 1)[0]);
 	}
 	rollDice() {
-		let rollSummary = '';
+		let rolls = [];
 		let rollTotal = 0;
-		let firstDice = true;
+		let allNumeric = true;
 		this.dice.forEach(function(die) {
 			die.rollDie();
-			rollSummary = firstDice ? die.roll + '' : rollSummary + ', ' + die.roll;
-			firstDice = false;
-			rollTotal = rollTotal + parseInt(die.roll);
+			rolls.push(die.roll);
+			let value = parseInt(die.roll, 10);
+			if (isNaN(value)) {
+				allNumeric = false;
+			} else {
+				rollTotal += value;
+			}
 		});
 		this.count++;
-		this.history.push({count:this.count, roll:rollSummary, total:rollTotal});
+		this.history.push({
+			count: this.count,
+			roll: rolls.join(', '),
+			rolls: rolls,
+			total: allNumeric ? rollTotal : 0
+		});
 	}
 	clearHistory() {
 		this.count = 0;
