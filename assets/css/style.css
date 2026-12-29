@@ -712,6 +712,53 @@ input:focus {
   min-width: 0;
 }
 
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(8, 12, 20, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+.modal {
+  width: 100%;
+  max-width: 26rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
+  background: #273349;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.modal__title {
+  margin: 0 0 0.6rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #f0b654;
+}
+.modal__body {
+  margin: 0 0 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #9aa7bf;
+}
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+.modal .btn--danger {
+  background: linear-gradient(180deg, #e26d6d, #c44e4e);
+  color: #1c1620;
+}
+.modal .btn--danger:hover {
+  background: #ee7b7b;
+}
+
 @media (max-width: 480px) {
   body {
     padding: 1rem 0.75rem 2rem;

@@ -33,6 +33,8 @@
 					<button class="action-menu__item" v-for="preset in presetNames"
 						v-on:click="roller.addPreset(preset)">{{preset}}</button>
 				</action-menu>
+				<button class="btn btn--danger" v-on:click="confirmClearDice = true"
+					v-bind:disabled="!roller.dice.length">Clear All Dice</button>
 			</div>
 			<div class="saved-setups" v-if="viewMode=='saved'">
 				<button class="saved-card" v-for="setup in savedSetups" v-on:click="loadSavedSetup(setup.name)">
@@ -106,6 +108,17 @@
 			</div>
 		</section>
 	</main>
+
+	<div class="modal-backdrop" v-if="confirmClearDice" v-on:click.self="confirmClearDice = false">
+		<div class="modal" role="dialog" aria-modal="true" aria-labelledby="clear-dice-title">
+			<h2 class="modal__title" id="clear-dice-title">Clear all dice?</h2>
+			<p class="modal__body">This will remove every die and its roll history. This can't be undone.</p>
+			<div class="modal__actions">
+				<button class="btn" v-on:click="confirmClearDice = false">Cancel</button>
+				<button class="btn btn--danger" v-on:click="clearAllDice()">Clear All Dice</button>
+			</div>
+		</div>
+	</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/vue@2.5.13/dist/vue.js"></script>

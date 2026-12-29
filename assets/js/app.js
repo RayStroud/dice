@@ -4,6 +4,7 @@ var app = new Vue({
 		mode: 'setup',
 		viewMode: 'box',
 		simple: true,
+		confirmClearDice: false,
 		roller: new Roller(),
 		palette: ['#e8725c', '#4da3d4', '#5fbe85', '#e8b451', '#a67fd4', '#e07ca6']
 	},
@@ -34,7 +35,23 @@ var app = new Vue({
 			return this.keptCount > 0 ? 'Unkeep All' : 'Keep All';
 		}
 	},
+	mounted: function() {
+		this.onKeyDown = function(event) {
+			if (event.key === 'Escape' && this.confirmClearDice) {
+				this.confirmClearDice = false;
+			}
+		}.bind(this);
+		document.addEventListener('keydown', this.onKeyDown);
+	},
+	beforeDestroy: function() {
+		document.removeEventListener('keydown', this.onKeyDown);
+	},
 	methods: {
+		clearAllDice: function() {
+			this.roller.clearHistory();
+			this.roller.dice = [];
+			this.confirmClearDice = false;
+		},
 		loadSavedSetup: function(name) {
 			if (this.roller.loadSetup(name)) {
 				this.mode = 'roll';
